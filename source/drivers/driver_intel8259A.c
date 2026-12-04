@@ -10,7 +10,7 @@
 #include "utility_asm_fuctions.h"
 #include "utility_assert.h"
 
-static void (*intel8259_interrupts[16])(context* ctx);
+static void (*intel8259_interrupts[16])(const context* ctx);
 void intel8259_configure(const u16 command_port, const u16 data_port, const byte icw1, const byte icw2,
         const byte icw3, const byte icw4) {
     outb_api(command_port, icw1);
@@ -58,7 +58,7 @@ void intel8258A_configure_all(const boolean exist_slave, const boolean auto_eoi)
     }
 }
 
-void intel8259_enable_device(const intel5289_devices device, void(*handler_interrupt)(context* ctx)) {
+void intel8259_enable_device(const intel5289_devices device, void(*handler_interrupt)(const context* ctx)) {
     if (device <= 0x0F) {
         byte now_mask = inb_api(DATA_PORT_MASTER);
         now_mask &= -1 ^ (0b1 << device);

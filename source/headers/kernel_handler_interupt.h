@@ -11,11 +11,6 @@ void timer(context* ctx);
 
 void interrupt_handler(context* ctx);
 
-void trap_handler(context* ctx);
-
-void fault_handler(context* ctx);
-
-void abort_handler(context* ctx);
-
+void trap_handler(const context* ctx);
 
 #endif //FYRFYROS_HANDLER_INTERUPT_H

@@ -47,7 +47,7 @@ void experement3() {
 }
 
 
-void timer_increment_print(context* ctx) {
+void timer_increment_print(const context* ctx) {
     print_fyr("%d ",timer_count++);
 }
 void experement4() {
@@ -63,7 +63,7 @@ void experement4() {
 }
 
 
-void timer_zero(context* ctx) {
+void timer_zero(const context* ctx) {
     timer_count = 0;
 }
 void experement5() {
@@ -109,7 +109,7 @@ void experement7() {
 }
 
 
-void timer_incriment_print_eoi(context* ctx) {
+void timer_incriment_print_eoi(const context* ctx) {
     print_fyr("%d ",timer_count++);
     intel8259_eoi(master);
 }
@@ -126,7 +126,7 @@ void experement8() {
 }
 
 
-void timer_incriment_print_eoi_sti_endless(context* ctx) {
+void timer_incriment_print_eoi_sti_endless(const context* ctx) {
     print_fyr("%d ",timer_count++);
     intel8259_eoi(master);
     sti_api();
@@ -145,7 +145,7 @@ void experement9() {
 }
 
 
-void timer_experement10(context* ctx) {
+void timer_experement10(const context* ctx) {
     print_fyr("%d ",timer_count++);
     if (timer_count < 16) {
         intel8259_eoi(master);
@@ -166,7 +166,7 @@ void experement10() {
 }
 
 
-void timer_experement11(context* ctx) {
+void timer_experement11(const context* ctx) {
     print_fyr("%d ",timer_count++);
     if (timer_count < 16) {
         intel8259_eoi(master);
@@ -186,7 +186,7 @@ void experement11() {
 }
 
 
-void timer_experement12(context* ctx) {
+void timer_experement12(const context* ctx) {
     print_fyr("%d ",timer_count++);
     if (timer_count < 16) {
         sti_api();
@@ -206,7 +206,7 @@ void experement12() {
 }
 
 
-void keyboard_print_keycode(context* ctx) {
+void keyboard_print_keycode(const context* ctx) {
     print_fyr("%d ", (u32)inb_api(0x60));
 }
 void experement13() {
@@ -236,7 +236,7 @@ void experement14() {
 }
 
 
-void timer_increment_print_endless(context* ctx) {
+void timer_increment_print_endless(const context* ctx) {
     print_fyr("%d ",timer_count++);
     endless_loop();
 }
@@ -254,7 +254,7 @@ void experement15() {
 }
 
 
-void keyboard_print_keycode_endless(context* ctx) {
+void keyboard_print_keycode_endless(const context* ctx) {
     print_fyr("%d ", (u32)inb_api(0x60));
     endless_loop();
 }
@@ -272,7 +272,7 @@ void experement16() {
 }
 
 
-void keyboard_print_keycode_sti_endless(context* ctx) {
+void keyboard_print_keycode_sti_endless(const context* ctx) {
     print_fyr("%d ", (u32)inb_api(0x60));
     sti_api();
     endless_loop();
@@ -291,7 +291,7 @@ void experement17() {
 }
 
 
-void keyboard_print_keycode_eoi(context* ctx) {
+void keyboard_print_keycode_eoi(const context* ctx) {
     print_fyr("%d ", (u32)inb_api(0x60));
     intel8259_eoi(master);
 }
@@ -331,7 +331,7 @@ static void delay() {
     }
     print_fyr("\n");
 }
-void timer_experemnt20(context* ctx) {
+void timer_experemnt20(const context* ctx) {
     intel8259_disable_device(device8259_timer);
     delay();
     sti_api();

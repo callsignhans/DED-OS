@@ -44,7 +44,7 @@ void intel8259_configure(u16 command_port, u16 data_port, byte icw1, byte icw2, 
 void intel8259_configure_master(boolean exist_slave, boolean auto_eoi, byte devices_mask);
 void intel8259_configure_slave(boolean auto_eoi, byte devices_mask);
 void intel8258A_configure_all(boolean exist_slave, boolean auto_eoi);
-void intel8259_enable_device(intel5289_devices device, void (*handler_interrupt)(context* ctx));
+void intel8259_enable_device(intel5289_devices device, void (*handler_interrupt)(const context* ctx));
 void intel8259_disable_device(intel5289_devices device);
 void intel8259_start_interrupt(size_t number_interrupt, const context* ctx);
 void intel8259_eoi(intel8259_type cont);

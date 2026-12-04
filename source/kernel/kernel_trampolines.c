@@ -19,7 +19,7 @@ static gate_descriptor* generate_idt(gate_type* type_interrupt_gates){
 
 static gate_descriptor generate_gate_descriptor(void* trampoline_ptr, gate_type type, descriptor_privilege_level level) {
     gate_descriptor gate;
-    gate.shift_low = (u16)trampoline_ptr;
+    gate.shift_low = (u16)((i32)trampoline_ptr);
     gate.selector_segment = get_cs_api();
     gate.reserve1 = 0;
     gate.gate_type = type;

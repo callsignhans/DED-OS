@@ -32,18 +32,7 @@ void timer(context* ctx) {
     intel8259_eoi(master);
 }
 
-void trap_handler(context* ctx) {
+void trap_handler(const context* ctx) {
     kernel_panic("%c", ctx);
 }
-
-void fault_handler(context* ctx) {
-    print_context(ctx);
-    endless_loop();
-}
-
-void abort_handler(context* ctx) {
-    print_context(ctx);
-    endless_loop();
-}
-
 

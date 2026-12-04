@@ -15,7 +15,7 @@ void print_fyr(char* str, ...) {
     print_fyr_v(str, list);
 }
 
-void print_fyr_v(char* str, va_list list) {
+void print_fyr_v(const char* str, const va_list list) {
     for (i32 i = 0; str[i] != 0; ++i) {
         if (str[i] == '%') {
             i++;
