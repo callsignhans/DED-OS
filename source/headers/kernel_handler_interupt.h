@@ -5,12 +5,12 @@
 #ifndef FYRFYROS_HANDLER_INTERUPT_H
 #define FYRFYROS_HANDLER_INTERUPT_H
 
-#include "driver_intel8259A.h"
+#include "_structs.h"
 
-void timer(context* ctx);
+void timer(context *ctx);
 
-void interrupt_handler(context* ctx);
+void interrupt_handler(context *ctx);
 
-void trap_handler(const context* ctx);
+void trap_handler(const context *ctx);
 
-#endif //FYRFYROS_HANDLER_INTERUPT_H
+#endif // FYRFYROS_HANDLER_INTERUPT_H

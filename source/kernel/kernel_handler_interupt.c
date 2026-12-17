@@ -4,27 +4,32 @@
 
 #include "kernel_handler_interupt.h"
 
+#include "_structs.h"
+#include "driver_intel8259A.h"
 #include "kernel_panic.h"
-#include "utility_asm_fuctions.h"
-#include "utility_logger.h"
 #include "utility_printf.h"
 
+void interrupt_handler(context *ctx) {
 
-void interrupt_handler(context* ctx) {
-
-    if ((ctx->vector >= START_VECTOR_MASTER && ctx->vector < END_VECTOR_MASTER) ||
+    if ((ctx->vector >= START_VECTOR_MASTER &&
+         ctx->vector < END_VECTOR_MASTER) ||
         (ctx->vector >= START_VECTOR_SLAVE && ctx->vector < END_VECTOR_SLAVE)) {
         intel8259_start_interrupt(ctx->vector, ctx);
         return;
     }
     switch (ctx->vector) {
-        default:
-            trap_handler(ctx);
-            break;
+    case 0x76: {
+        print_hex(ctx->eax);
+        print_fyr("\n\r");
+        break;
+    }
+    default:
+        trap_handler(ctx);
+        break;
     }
 }
 
-void timer(context* ctx) {
+void timer(context *ctx) {
     static int test = 0;
     vga_clear_screen();
     print_hex(test);
@@ -32,7 +37,4 @@ void timer(context* ctx) {
     intel8259_eoi(master);
 }
 
-void trap_handler(const context* ctx) {
-    kernel_panic("%c", ctx);
-}
-
+void trap_handler(const context *ctx) { kernel_panic("%c", ctx); }

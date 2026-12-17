@@ -6,6 +6,7 @@ global lidt_api
 global call_int_104
 global outb_api
 global inb_api
+global get_eflags
 
 cli_api:
     cli
@@ -17,6 +18,11 @@ sti_api:
 
 get_cs_api:
     mov eax, cs
+    ret
+
+get_eflags:
+    pushfd
+    pop eax
     ret
 
 lidt_api:

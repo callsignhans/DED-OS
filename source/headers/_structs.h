@@ -16,7 +16,7 @@ typedef struct utility_assert {
     const char* condition;
     const char* massage;
     va_list arguments;
-} assert;
+} kernel_assert;
 
 #pragma pack(push, 1)
 typedef struct context {

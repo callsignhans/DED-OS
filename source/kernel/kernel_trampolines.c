@@ -12,7 +12,11 @@ static gate_descriptor* generate_idt(gate_type* type_interrupt_gates){
         } else {
             tramplin_ptr = kernel_create_trampoline(i,TRUE);
         }
-        ans[i] = generate_gate_descriptor(tramplin_ptr,  type_interrupt_gates[i], kernel);
+        if (i != 0x76) {
+            ans[i] = generate_gate_descriptor(tramplin_ptr,  type_interrupt_gates[i], kernel);
+        } else {
+            ans[i] = generate_gate_descriptor(tramplin_ptr,  type_interrupt_gates[i], application);
+        }
     }
     return ans;
 }

@@ -4,52 +4,52 @@
 
 #include <stdarg.h>
 
-#include "driver_vga.h"
 #include "_structs.h"
-#include "utility_printf.h"
+#include "driver_vga.h"
 #include "utility_assert.h"
+#include "utility_printf.h"
 
-void print_fyr(char* str, ...) {
+void print_fyr(char *str, ...) {
     va_list list;
     va_start(list, str);
     print_fyr_v(str, list);
 }
 
-void print_fyr_v(const char* str, const va_list list) {
+void print_fyr_v(const char *str, va_list list) {
     for (i32 i = 0; str[i] != 0; ++i) {
         if (str[i] == '%') {
             i++;
             switch (str[i]) {
-                case 'd': {
-                    i32 number = va_arg(list, i32);
-                    print_int(number);
-                    break;
-                }
-                case 'x': {
-                    i32 number = va_arg(list, i32);
-                    print_unsigned_hex(number);
-                    break;
-                }
-                case 's': {
-                    char* string = va_arg(list, char*);
-                    print_str(string);
-                    break;
-                }
-                case '%': {
-                    vga_print_char_carriage('%', white_f, black_b);
-                    break;
-                }
-                case 'a': {
-                    assert* asrt = va_arg(list, assert*);
-                    assert_print(asrt);
-                    break;
-                }
-                case 'c':
-                    context* ctx = va_arg(list, context*);
-                    print_context(ctx);
-                default: {
-                    break;
-                }
+            case 'd': {
+                i32 number = va_arg(list, i32);
+                print_int(number);
+                break;
+            }
+            case 'x': {
+                i32 number = va_arg(list, i32);
+                print_unsigned_hex(number);
+                break;
+            }
+            case 's': {
+                char *string = va_arg(list, char *);
+                print_str(string);
+                break;
+            }
+            case '%': {
+                vga_print_char_carriage('%', white_f, black_b);
+                break;
+            }
+            case 'a': {
+                kernel_assert *asrt = va_arg(list, kernel_assert *);
+                assert_print(asrt);
+                break;
+            }
+            case 'c':
+                context *ctx = va_arg(list, context *);
+                print_context(ctx);
+            default: {
+                break;
+            }
             }
         } else {
             vga_print_char_carriage(str[i], white_f, black_b);
@@ -99,7 +99,8 @@ void print_hex(i32 number) {
 
     while (number > 0) {
         i32 remainder = number % 16;
-        buffer[i++] = (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
+        buffer[i++] =
+            (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
         number /= 16;
     }
 
@@ -120,7 +121,8 @@ void print_unsigned_hex(i32 number) {
 
     while (unsigned_number > 0) {
         u32 remainder = unsigned_number % 16;
-        buffer[i++] = (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
+        buffer[i++] =
+            (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
         unsigned_number /= 16;
     }
 
@@ -130,10 +132,7 @@ void print_unsigned_hex(i32 number) {
     }
 }
 
-
-void print_str(char *str) {
-    print_str_color(str, white_f, black_b);
-}
+void print_str(char *str) { print_str_color(str, white_f, black_b); }
 
 void print_str_color(char *str, color_front cf, color_back cb) {
     for (i32 i = 0; str[i] != 0; ++i) {
@@ -141,8 +140,10 @@ void print_str_color(char *str, color_front cf, color_back cb) {
     }
 }
 
-void print_context(const context* ctx) {
-    print_fyr("\r\nKernel panic: unhandled interrupt %x, interrupted process context:\r\n", ctx->vector);
+void print_context(const context *ctx) {
+    print_fyr("\r\nKernel panic: unhandled interrupt %x, interrupted process "
+              "context:\r\n",
+              ctx->vector);
     print_fyr("  EAX = %x ", ctx->eax);
     print_fyr("ECX = %x ", ctx->ecx);
     print_fyr("EDX = %x ", ctx->edx);
@@ -161,7 +162,7 @@ void print_context(const context* ctx) {
     print_fyr("  error code = %x\r\n", ctx->error_code);
 }
 
-void assert_print(const assert *error_assert) {
+void assert_print(const kernel_assert *error_assert) {
     print_fyr("Line: %d\r\n", error_assert->line);
     print_fyr("Function: %s\r\n", error_assert->name_function);
     print_fyr("File: %s\r\n", error_assert->name_file);

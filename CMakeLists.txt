@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 project(MbrBootloader NONE)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_ASM_NASM_OBJECT_FORMAT elf32)
 
@@ -20,7 +21,7 @@ set(BOOTLOADER_OBJ ${CMAKE_CURRENT_BINARY_DIR}/AsemblerObjects/boot.o)
 add_custom_command(
         OUTPUT ${BOOTLOADER_OBJ}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/AsemblerObjects
-        COMMAND ${NASM_EXEC} -f elf32 ${CMAKE_CURRENT_SOURCE_DIR}/boot.asm -o ${BOOTLOADER_OBJ}
+        COMMAND ${NASM_EXEC} -g -f elf32 ${CMAKE_CURRENT_SOURCE_DIR}/boot.asm -o ${BOOTLOADER_OBJ}
         DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/boot.asm
         COMMENT "Компиляция MBR загрузчика boot.asm -> elf32 объект..."
 )
@@ -28,7 +29,6 @@ add_custom_command(
 # Создаём цель-пустышку, чтоб сформировать зависимость цели os_elf от существования boot.o
 add_library(boot_obj OBJECT boot.asm)
 set_target_properties(boot_obj PROPERTIES
-        #ASM_NASM_FLAGS "-f elf32"
         LINKER_LANGUAGE ASM_NASM
 )
 
@@ -47,6 +47,7 @@ add_executable(os_elf
         source/kernel/kernel_panic.c
         source/kernel/kernel_handler_interupt.c
         source/kernel/kernel_trampolines.c
+        source/kernel/kernel_tss.c
         source/utilities/utility_assert.c
         source/utilities/utility_logger.c
         source/utilities/utility_printf.c
