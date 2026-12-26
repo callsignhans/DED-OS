@@ -12,7 +12,7 @@
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 
 #define ALIGN_UP(a, b) (((a) + b - 1) / b * b)
-#define ALIGN_DOWN(a, b) (aj / b * b)
+#define ALIGN_DOWN(a, b) (a / b * b)
 
 typedef unsigned int u32;
 typedef int i32;
@@ -24,4 +24,9 @@ typedef unsigned char boolean;
 extern byte _kernel_start[];
 extern byte _kernel_end[];
 
-#endif //FYRFYROS_MACROSES_H
+// Settings DedOS
+#define PSE_MODE
+#define START_ALLOCATOR_ADDRESS ((size_t)_kernel_end)
+#define END_ALLOCATOR_ADDRESS (0x100000 - 1)
+
+#endif // FYRFYROS_MACROSES_H

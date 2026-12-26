@@ -1,4 +1,5 @@
 # Сборка CMake
+out/
 cmake-build-*/
 .DS_Store
 

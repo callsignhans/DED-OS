@@ -47,12 +47,15 @@ add_executable(os_elf
         source/kernel/kernel_panic.c
         source/kernel/kernel_handler_interupt.c
         source/kernel/kernel_trampolines.c
+        source/kernel/kernel_page_translator.c
         source/kernel/kernel_tss.c
         source/utilities/utility_assert.c
         source/utilities/utility_logger.c
         source/utilities/utility_printf.c
         source/utilities/utility_memory_operation.c
         source/utilities/utility_endless_allocator.c
+        source/utilities/utility_page_allocator.c
+        source/utilities/utility_4kb_allocator.c
 
         ${KERNEL_ASM_SRCS}
 )

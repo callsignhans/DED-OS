@@ -102,7 +102,12 @@ void intel8259_start_interrupt(const size_t number_interrupt, const context* ctx
     }
 
 void intel8259_eoi(const intel8259_type cont) {
-    outb_api(cont == master ? COMMAND_PORT_MASTER : COMMAND_PORT_SLAVE, 0x20);
+    if (cont == master) {
+        outb_api(COMMAND_PORT_MASTER, 0x20);
+    } else {
+        outb_api(COMMAND_PORT_SLAVE, 0x20);
+        outb_api(COMMAND_PORT_MASTER, 0x20);
+    }
 }
 
 void configure_intel8259A_waiting() {

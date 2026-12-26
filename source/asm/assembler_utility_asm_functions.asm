@@ -7,6 +7,10 @@ global call_int_104
 global outb_api
 global inb_api
 global get_eflags
+global set_CR3_api
+global expose_bit_CR4_api
+global clear_bit_CR4_api
+global expose_bit_CR0_api
 
 cli_api:
     cli
@@ -50,3 +54,37 @@ inb_api:
     mov eax, -1
     in al, dx
     ret
+
+set_CR3_api:
+    mov eax, [esp + 4]
+    mov cr3, eax
+    ret
+
+expose_bit_CR4_api:
+    mov ecx, [esp + 4]
+    mov eax, 1
+    shl eax, cl
+    mov ecx, cr4
+    or ecx, eax
+    mov cr4, eax
+    ret
+
+clear_bit_CR4_api:
+    mov ecx, [esp + 4]
+    mov eax, 1
+    shl eax, cl
+    xor eax, -1;
+    mov ecx, cr4
+    and ecx, eax
+    mov cr4, eax
+    ret
+
+expose_bit_CR0_api:
+    mov ecx, [esp + 4]
+    mov eax, 1
+    shl eax, cl
+    mov ecx, cr0
+    or ecx, eax
+    mov cr0, eax
+    ret
+
