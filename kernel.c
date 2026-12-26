@@ -2,12 +2,12 @@
 #include "_structs.h"
 #include "driver_intel8259A.h"
 #include "driver_vga.h"
+#include "kernel_page_translator.h"
 #include "kernel_trampolines.h"
 #include "kernel_tss.h"
 #include "utility_asm_fuctions.h"
 #include "utility_assert.h"
 #include "utility_endless_allocator.h"
-#include "utility_page_allocator.h"
 #include "utility_printf.h"
 
 extern task_state_segment main_tss;
@@ -139,37 +139,19 @@ void experement_10(struct small_context *user_ctx) {
     intel8259_enable_device(device8259_timer, timer_10);
 }
 
-#include "utility_4kb_allocator.h"
-
 void kernel_entry() {
     ASSERT(sizeof(gate_descriptor) == 8, "size gate_descriptor must equal 8 bytes, now size is %d",
            sizeof(gate_descriptor))
     vga_init();
     endless_allocator_init();
+
+    init_virtual_address();
     gate_type *gates = endless_calloc(256, sizeof(gate_type), 1);
     for (int i = 0; i < 256; ++i) {
         gates[i] = interrupt_gate;
     }
     create_lidt(gates);
     intel8258A_configure_all(TRUE, TRUE);
-
-    page_start_allocator();
-    u32 test1 = page_malloc(4096);
-    u32 test2 = page_malloc(4096);
-    u32 test3 = page_malloc(4096);
-
-    /*
-        pagging_create_global_allocator(2000000);
-
-        for (int i = 0; i < 22; i++) {
-            u32 ans = (u32)paging_malloc(0, 0, 0);
-            print_fyr("page %d, address: %x \n\r", i, ans);
-            if (i == 2 || i == 4) {
-                paging_free((void *)ans);
-            }
-        }
-    */
-    endless_loop();
     void *stack = endless_malloc(4092, 32);
     struct small_context user_ctx;
     user_ctx.eip = (u32)NULL;

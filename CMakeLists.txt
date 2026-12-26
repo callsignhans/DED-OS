@@ -54,7 +54,6 @@ add_executable(os_elf
         source/utilities/utility_printf.c
         source/utilities/utility_memory_operation.c
         source/utilities/utility_endless_allocator.c
-        source/utilities/utility_page_allocator.c
         source/utilities/utility_4kb_allocator.c
 
         ${KERNEL_ASM_SRCS}

@@ -66,7 +66,7 @@ expose_bit_CR4_api:
     shl eax, cl
     mov ecx, cr4
     or ecx, eax
-    mov cr4, eax
+    mov cr4, ecx
     ret
 
 clear_bit_CR4_api:
@@ -76,7 +76,7 @@ clear_bit_CR4_api:
     xor eax, -1;
     mov ecx, cr4
     and ecx, eax
-    mov cr4, eax
+    mov cr4, ecx
     ret
 
 expose_bit_CR0_api:
@@ -85,6 +85,6 @@ expose_bit_CR0_api:
     shl eax, cl
     mov ecx, cr0
     or ecx, eax
-    mov cr0, eax
+    mov cr0, ecx
     ret
 
