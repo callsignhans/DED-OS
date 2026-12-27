@@ -8,6 +8,7 @@ global outb_api
 global inb_api
 global get_eflags
 global set_CR3_api
+global get_CR3_api
 global expose_bit_CR4_api
 global clear_bit_CR4_api
 global expose_bit_CR0_api
@@ -60,6 +61,10 @@ inb_api:
 set_CR3_api:
     mov eax, [esp + 4]
     mov cr3, eax
+    ret
+
+get_CR3_api:
+    mov eax, cr3
     ret
 
 expose_bit_CR4_api:

@@ -13,7 +13,6 @@
 void init_virtual_address(); // инициализация всех виртуальных адресов
 
 #ifdef PSE_MODE
-void create_virtual_kernel_with_pse();
 u32 create_pde_with_pse(byte write_mode, byte user_mode);
 void delete_pde_with_pse(u32 pde);
 #else

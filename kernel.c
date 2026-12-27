@@ -17,7 +17,8 @@ extern byte gdt_data;
 extern byte gdt_code_user;
 extern byte gdt_data_user;
 
-extern void print_syscall(int hex);
+extern void print_syscall(u32 hex);
+extern void exit_syscall(u32 hex);
 
 extern void jump_to_userspace(struct small_context *);
 
@@ -126,6 +127,7 @@ void timer_10(const context *ctx) { global_int1 = 0; }
 void userspace_program_10() {
     while (global_fake != 10) {
         print_syscall(global_int1++);
+        exit_syscall(0x1488);
     }
 }
 void experement_10() {
@@ -147,18 +149,5 @@ void kernel_entry() {
     }
     create_lidt(gates);
     intel8258A_configure_all(TRUE, TRUE);
-    /*
-        small_context user_ctx = process_create();
-        struct small_context user_ctx;
-        user_ctx.eip = (u32)NULL;
-        user_ctx.cs = (u16)(&gdt_code_user - &gdt_start) | 0x3;
-        user_ctx.eflags =
-            (get_eflags() & 0b11111111111111111111110111111111) |
-       0b00000000000000000000001000000000; user_ctx.esp = 0x800000 - 4; user_ctx.ss =
-       (u16)(&gdt_data_user - &gdt_start) | 0x3; user_ctx.padding1 = 0; user_ctx.padding2 = 0;
-
-    EXPEREMENT(10);
-    jump_to_userspace(&user_ctx);
-    */
     experement_10();
 }

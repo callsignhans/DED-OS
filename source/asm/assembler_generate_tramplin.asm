@@ -20,6 +20,7 @@ generate_collect_context:
     push es
     push fs
     push gs
+    push ss
     pusha
     mov eax, cr3
     push eax
@@ -35,7 +36,13 @@ generate_collect_context:
     call interrupt_handler
     mov esp, ebx
     pop eax
+    mov ecx, cr3
+    cmp eax, ecx
+    je .old_value_cr3
+    mov cr3, eax
+.old_value_cr3:
     popa
+    add esp, 4
     pop gs
     pop fs
     pop es

@@ -8,6 +8,9 @@
 #include "_structs.h"
 
 small_context process_create(void (*program)());
+context *process_get(u32 cr3);
+
+void init_virtual_address(); // инициализация всех виртуальных адресов
 
 void process_switch_program_to_new_program(small_context context);
 void process_switch_program(context context);

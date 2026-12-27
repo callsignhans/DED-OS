@@ -146,7 +146,7 @@ void print_context(const context *ctx) {
     print_fyr("ECX = %x ", ctx->ecx);
     print_fyr("EDX = %x ", ctx->edx);
     print_fyr("EBX = %x\r\n", ctx->ebx);
-    print_fyr("  ESP = %x ", ctx->esp);
+    print_fyr("  ESP = %x ", ((ctx->cs & 0b11) == 0) ? ctx->esp : ctx->esp_user);
     print_fyr("EBP = %x ", ctx->ebp);
     print_fyr("ESI = %x ", ctx->esi);
     print_fyr("EDI = %x\r\n", ctx->edi);
@@ -155,9 +155,11 @@ void print_context(const context *ctx) {
     print_fyr("FS  = %x ", ctx->fs);
     print_fyr("GS  = %x\r\n", ctx->gs);
     print_fyr("  CS  = %x ", ctx->cs);
-    print_fyr("EIP = %x ", ctx->eip);
-    print_fyr("EFLAGS = %x\r\n", ctx->eflags);
-    print_fyr("  error code = %x CR3 = %x\r\n", ctx->error_code, ctx->cr3);
+    print_fyr("SS = %x \r\n", ((ctx->cs & 0b11) == 0) ? ctx->ss : ctx->ss_user);
+    print_fyr("  EIP = %x ", ctx->eip);
+    print_fyr("EFLAGS = %x ", ctx->eflags);
+    print_fyr("CR3 = %x\r\n", ctx->cr3);
+    print_fyr("  error code = %x \r\n", ctx->error_code);
 }
 
 void print_assert(const kernel_assert *error_assert) {

@@ -7,6 +7,9 @@
 #include "_macroses.h"
 #include <stddef.h>
 
+#define COUNT_KERNEL_PTE ALIGN_UP(END_ALLOCATOR_ADDRESS / 4096, 1024)
+#define COUNT_KERNEL_PDE COUNT_KERNEL_PTE / 1024
+
 typedef struct {
     void *next_alloc_address;
     void **ptr_free_page;

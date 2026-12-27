@@ -5,9 +5,6 @@
 #include "utility_endless_allocator.h"
 #include <stddef.h>
 
-#define COUNT_KERNEL_PTE ALIGN_UP(END_ALLOCATOR_ADDRESS / 4096, 1024)
-#define COUNT_KERNEL_PDE COUNT_KERNEL_PTE / 1024
-
 static pagging_allocator g_page_allocator;
 static pagging_allocator g_metadata_allocator;
 static pte kernel_pte[COUNT_KERNEL_PTE];
@@ -99,8 +96,6 @@ void pagging_kernel_pte_set_user_mode(size_t index, boolean value) {
     }
 }
 
-/// Создает аллокатор для разграничения страниц, внутри аллокатора каждой странце соответсвует 4
-/// байта, таким образом он транслирует все 4гб адресного пространства на 4 мб памяти
 void pagging_create_allocator_PTE(size_t count_page) {
     pagging_create_allocator(&g_page_allocator, sizeof(void *), count_page);
     if (kernel_pte[0].avl_bits != 0b111) {
@@ -120,8 +115,6 @@ void pagging_create_allocator_PTE(size_t count_page) {
 // Методы для работы со страницами, внутри используется аллокатор для разграничения адресного
 // пространства
 
-/// Находит свободную страницу, присваевает ей статус аллоцированной и создает page table emtry
-/// соответсвующий этой странице с заданными параметрами
 pte pagging_alloc_PTE(boolean connecting_page, boolean write_mode, boolean user_page) {
     u32 address_u32 = (u32)paging_alloc_4kb();
     pte new_pte = (pte){0};
@@ -133,7 +126,6 @@ pte pagging_alloc_PTE(boolean connecting_page, boolean write_mode, boolean user_
     return new_pte;
 }
 
-/// Аллоцированной странице присваевает статус свободной, исходя из переданного page table emtry
 void pagging_free_PTE(pte page_addres) {
     void *real_page_address = (void *)(((u32)page_addres.high_20_bit_address << 2) +
                                        (u32)(g_page_allocator.start_address));
@@ -143,7 +135,6 @@ void pagging_free_PTE(pte page_addres) {
 //_________________________________________________________________________________________________
 // Методы для работы с таблицами страниц
 
-/// Выделяет 4кб под page table, зануляет его, создаёт описывающий её поведение page directory emtry
 pde pagging_alloc_page_table(boolean connecting_directory, boolean write_directory,
                              boolean user_directory) {
     universal_4kb_table *table = paging_alloc_4kb();
@@ -159,16 +150,12 @@ pde pagging_alloc_page_table(boolean connecting_directory, boolean write_directo
     return new_pde;
 }
 
-/// Освобождает память page table. Всю ответственность за то, что в ней лежало на прогрмаммисте.
-/// pde не освобождают выделенные большие страницы
 void pagging_free_page_table(pde page_table) {
     void *real_page_address = (void *)(((u32)page_table.high_20_bit_address << 2) +
                                        (u32)(g_page_allocator.start_address));
     pagging_free(&g_page_allocator, real_page_address);
 }
 
-/// Проверяет подключна ли pte с номером index. Если нет, то записывает в неё
-/// переданное pte, иначе вызывает kernel panic
 void pagging_set_pte_in_page_table(pde page_table, pte new_pte, size_t index) {
     ASSERT(index < 1024, "Page table index out of bounds");
     universal_4kb_table *table = (universal_4kb_table *)((u32)page_table.high_20_bit_address << 12);
@@ -181,7 +168,6 @@ void pagging_set_pte_in_page_table(pde page_table, pte new_pte, size_t index) {
     }
 }
 
-/// Получает pte c номером index
 pte pagging_get_pte_in_page_table(pde page_table, size_t index) {
     ASSERT(index < 1024, "Page table index out of bounds");
     universal_4kb_table *table = (universal_4kb_table *)((u32)page_table.high_20_bit_address << 12);
@@ -190,8 +176,6 @@ pte pagging_get_pte_in_page_table(pde page_table, size_t index) {
     return table->array_pte[index];
 }
 
-/// Проверяет подключена ли pte с номером index. Если да, то возвращает её, а на её
-/// место записывает NULL, иначе вызывает kernell panic
 pte pagging_reset_pte_in_page_table(pde page_table, size_t index) {
     ASSERT(index < 1024, "Page table index out of bounds");
     universal_4kb_table *table = (universal_4kb_table *)((u32)page_table.high_20_bit_address << 12);
@@ -210,9 +194,6 @@ pte pagging_reset_pte_in_page_table(pde page_table, size_t index) {
 //_________________________________________________________________________________________________
 // Методы для работы с таблицами директорийн
 
-/// Выделяет 4кб под directory table, зануляет его. Сразу транслирует свой 4 килобачтный участок
-/// памяти на виртуальный адрес 0xFF800000 (4гб - 8мб). Если массив pte ядра пуст, то сразу
-/// выделяем для него все необходимые pde и pte
 universal_4kb_table *pagging_alloc_directory_table() {
     universal_4kb_table *table = paging_alloc_4kb();
     table->array_pde[0] = kernel_pde[0];
@@ -222,16 +203,12 @@ universal_4kb_table *pagging_alloc_directory_table() {
     return (universal_4kb_table *)table;
 }
 
-/// Освобождает память directory table. Всю ответственность за то, что в ней лежало на
-/// прогрмаммисте. pde не освобождают выделенные pte
 void pagging_free_directory_table(universal_4kb_table *directory_table) {
     void *real_page_address =
-        (void *)(((u32)directory_table >> 12) + (u32)(g_page_allocator.start_address));
+        (void *)(((u32)directory_table >> 10) + (u32)(g_page_allocator.start_address));
     pagging_free(&g_page_allocator, real_page_address);
 }
 
-/// Проверяет подключна ли page table с номером index. Если нет, то записывает в неё
-/// переданное pde, иначе вызывает kernel panic
 void pagging_set_pde_in_directory_table(universal_4kb_table *directory_table, pde new_pde,
                                         size_t index) {
     ASSERT(directory_table != NULL, "directory_table is NULL");
@@ -243,15 +220,12 @@ void pagging_set_pde_in_directory_table(universal_4kb_table *directory_table, pd
     }
 }
 
-/// Получает pde c номером index
 pde pagging_get_pde_in_directory_table(universal_4kb_table *directory_table, size_t index) {
     ASSERT(directory_table != NULL, "directory_table is NULL");
     ASSERT(index < 1024, "Page directory index out of bounds");
     return directory_table->array_pde[index];
 }
 
-/// Проверяет подключена ли page table с номером index. Если да, то возвращает её, а на её
-/// место записывает NULL, иначе вызывает kernell panic
 pde pagging_reset_pde_in_directory_table(universal_4kb_table *directory_table, size_t index) {
     ASSERT(directory_table != NULL, "directory_table is NULL");
     ASSERT(index < 1024, "Page directory index out of bounds");

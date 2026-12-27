@@ -29,6 +29,8 @@ typedef struct context {
     u32 edx;
     u32 ecx;
     u32 eax;
+    u16 ss;
+    u16 padding_0;
     u16 gs;
     u16 padding_1;
     u16 fs;

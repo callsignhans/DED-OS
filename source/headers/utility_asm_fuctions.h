@@ -16,6 +16,7 @@ extern void call_int_104();
 extern byte inb_api(u16 port);
 extern void outb_api(u16 port, byte data);
 extern u32 get_eflags();
+extern u32 get_CR3_api(u32 value);
 extern void set_CR3_api(u32 value);
 extern void expose_bit_CR4_api(byte number_bit);
 extern void clear_bit_CR4_api(byte number_bit);
