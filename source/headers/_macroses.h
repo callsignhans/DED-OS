@@ -26,7 +26,7 @@ extern byte _kernel_end[];
 
 // Settings DedOS
 #define PSE_MODE
-#define START_ALLOCATOR_ADDRESS ((size_t)_kernel_end)
-#define END_ALLOCATOR_ADDRESS (0x100000 - 1)
+#define START_ALLOCATOR_ADDRESS (0x100000)
+#define END_ALLOCATOR_ADDRESS (0x400000)
 
 #endif // FYRFYROS_MACROSES_H
