@@ -73,13 +73,39 @@ static void *paging_alloc_4kb() {
     return (void *)table;
 }
 
+void pagging_kernel_pte_set_write_mode(size_t index, boolean value) {
+    if (kernel_pte[0].avl_bits == 0b111) {
+        if (index > COUNT_KERNEL_PTE) {
+            kernel_panic("Invalid index %d for kernel PTE, max is %d", index, COUNT_KERNEL_PTE);
+        }
+        kernel_pte[index].write_mode = value;
+        pagging_reset_pte_in_page_table(kernel_pde[index / 1024], index % 1024);
+        pagging_set_pte_in_page_table(kernel_pde[index / 1024], kernel_pte[index], index % 1024);
+    } else {
+        kernel_panic("Invalid kernel PTE state, expected 0b111, got %d", kernel_pte[0].avl_bits);
+    }
+}
+
+void pagging_kernel_pte_set_user_mode(size_t index, boolean value) {
+    if (kernel_pte[0].avl_bits == 0b111) {
+        if (index > COUNT_KERNEL_PTE) {
+            kernel_panic("Invalid index %d for kernel PTE, max is %d", index, COUNT_KERNEL_PTE);
+        }
+        kernel_pte[index].user_page = value;
+        pagging_reset_pte_in_page_table(kernel_pde[index / 1024], index % 1024);
+        pagging_set_pte_in_page_table(kernel_pde[index / 1024], kernel_pte[index], index % 1024);
+    } else {
+        kernel_panic("Invalid kernel PTE state, expected 0b111, got %d", kernel_pte[0].avl_bits);
+    }
+}
+
 /// Создает аллокатор для разграничения страниц, внутри аллокатора каждой странце соответсвует 4
 /// байта, таким образом он транслирует все 4гб адресного пространства на 4 мб памяти
 void pagging_create_allocator_PTE(size_t count_page) {
     pagging_create_allocator(&g_page_allocator, sizeof(void *), count_page);
     if (kernel_pte[0].avl_bits != 0b111) {
         for (size_t i = 0; i < COUNT_KERNEL_PTE; i++) {
-                kernel_pte[i] = pagging_alloc_PTE(TRUE, TRUE, FALSE);
+            kernel_pte[i] = pagging_alloc_PTE(TRUE, TRUE, FALSE);
         }
         for (size_t i = 0; i < COUNT_KERNEL_PDE; i++) {
             kernel_pde[i] = pagging_alloc_page_table(TRUE, TRUE, FALSE);

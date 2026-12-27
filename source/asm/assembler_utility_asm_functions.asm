@@ -11,6 +11,7 @@ global set_CR3_api
 global expose_bit_CR4_api
 global clear_bit_CR4_api
 global expose_bit_CR0_api
+global clear_bit_CR0_api
 global get_status_virtual_address_api
 
 cli_api:
@@ -86,6 +87,16 @@ expose_bit_CR0_api:
     shl eax, cl
     mov ecx, cr0
     or ecx, eax
+    mov cr0, ecx
+    ret
+
+clear_bit_CR0_api:
+    mov ecx, [esp + 4]
+    mov eax, 1
+    shl eax, cl
+    xor eax, -1;
+    mov ecx, cr0
+    and ecx, eax
     mov cr0, ecx
     ret
 

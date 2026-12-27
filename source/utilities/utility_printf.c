@@ -41,7 +41,7 @@ void print_fyr_v(const char *str, va_list list) {
             }
             case 'a': {
                 kernel_assert *asrt = va_arg(list, kernel_assert *);
-                assert_print(asrt);
+                print_assert(asrt);
                 break;
             }
             case 'c':
@@ -99,8 +99,7 @@ void print_hex(i32 number) {
 
     while (number > 0) {
         i32 remainder = number % 16;
-        buffer[i++] =
-            (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
+        buffer[i++] = (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
         number /= 16;
     }
 
@@ -121,8 +120,7 @@ void print_unsigned_hex(i32 number) {
 
     while (unsigned_number > 0) {
         u32 remainder = unsigned_number % 16;
-        buffer[i++] =
-            (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
+        buffer[i++] = (char)(remainder < 10 ? remainder + '0' : remainder - 10 + 'A');
         unsigned_number /= 16;
     }
 
@@ -159,10 +157,10 @@ void print_context(const context *ctx) {
     print_fyr("  CS  = %x ", ctx->cs);
     print_fyr("EIP = %x ", ctx->eip);
     print_fyr("EFLAGS = %x\r\n", ctx->eflags);
-    print_fyr("  error code = %x\r\n", ctx->error_code);
+    print_fyr("  error code = %x CR3 = %x\r\n", ctx->error_code, ctx->cr3);
 }
 
-void assert_print(const kernel_assert *error_assert) {
+void print_assert(const kernel_assert *error_assert) {
     print_fyr("Line: %d\r\n", error_assert->line);
     print_fyr("Function: %s\r\n", error_assert->name_function);
     print_fyr("File: %s\r\n", error_assert->name_file);

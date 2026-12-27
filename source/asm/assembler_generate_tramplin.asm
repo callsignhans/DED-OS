@@ -1,26 +1,13 @@
 [BITS 32]
 
-global trampoline_with_errorcode_start
-global trampoline_with_errorcode_end
 global trampoline_without_errorcode_start
 global trampoline_without_errorcode_end
 global vector_number
 
 extern interrupt_handler
 
-vector_number:
-    dd 0x00000000
-
-trampoline_with_errorcode_start:
-    push 0xffffffff
-    push eax
-    mov eax, generate_collect_context
-    jmp eax
-trampoline_with_errorcode_end:
 
 trampoline_without_errorcode_start:
-    push 0xDEADC0DE
-    push 0xffffffff
     push eax
     mov eax, generate_collect_context
     jmp eax
@@ -28,14 +15,14 @@ trampoline_without_errorcode_end:
 
 
 generate_collect_context:
-    mov eax, [vector_number]
-    mov [esp + 4], eax
     pop eax
     push ds
     push es
     push fs
     push gs
     pusha
+    mov eax, cr3
+    push eax
     mov ebx, esp
     mov eax, 0x10
     mov ds, ax
@@ -47,6 +34,7 @@ generate_collect_context:
     push ebx
     call interrupt_handler
     mov esp, ebx
+    pop eax
     popa
     pop gs
     pop fs

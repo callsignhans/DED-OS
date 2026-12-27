@@ -20,6 +20,7 @@ extern void set_CR3_api(u32 value);
 extern void expose_bit_CR4_api(byte number_bit);
 extern void clear_bit_CR4_api(byte number_bit);
 extern void expose_bit_CR0_api(byte number_bit);
+extern void clear_bit_CR0_api(byte number_bit);
 extern u32 get_status_virtual_address_api();
 
 #endif // MBRBOOTLOADER_UTILITY_ASM_FUCTIONS_H

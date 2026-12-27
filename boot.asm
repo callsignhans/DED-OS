@@ -69,6 +69,7 @@ protected_mode_tramplin:
 jump_to_userspace:
     mov eax, [esp + 4]
     mov esp, eax
+    add esp, 4
     mov bx, data_seg_user    ; Записываем уже не базу сегмента, а его смещение в таблице
     or bx, 0x3
     mov ds, bx          ; Устанавливаем ds

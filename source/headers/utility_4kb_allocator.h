@@ -44,12 +44,12 @@ typedef struct {
     };
 } universal_4kb_table;
 
+void pagging_kernel_pte_set_write_mode(size_t index, boolean value);
+void pagging_kernel_pte_set_user_mode(size_t index, boolean value);
+
 /// Создает аллокатор для разграничения страниц, внутри аллокатора каждой странце соответсвует 4
 /// байта, таким образом он транслирует все 4гб адресного пространства на 4 мб памяти
 void pagging_create_allocator_PTE(size_t count_page);
-/// Создаёт аллокатор, для размещения 4кб таблиц. Адрес таких таблиц выровнен на 4кб
-void pagging_create_allocator_metadata(size_t count_metadata_objects);
-
 //_________________________________________________________________________________________________
 // Методы для работы со страницами, внутри используется аллокатор для разграничения адресного
 // пространства
