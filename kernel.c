@@ -158,7 +158,7 @@ void kernel_entry() {
     user_ctx.cs = (u16)(&gdt_code_user - &gdt_start) | 0x3;
     user_ctx.eflags =
         (get_eflags() & 0b11111111111111111111110111111111) | 0b00000000000000000000001000000000;
-    user_ctx.esp = (u32)stack + 4092;
+    user_ctx.esp = 0x800000 - 4;
     user_ctx.ss = (u16)(&gdt_data_user - &gdt_start) | 0x3;
     user_ctx.padding1 = 0;
     user_ctx.padding2 = 0;

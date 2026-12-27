@@ -5,8 +5,13 @@
 #include "utility_endless_allocator.h"
 #include <stddef.h>
 
+#define COUNT_KERNEL_PTE ALIGN_UP(END_ALLOCATOR_ADDRESS / 4096, 1024)
+#define COUNT_KERNEL_PDE COUNT_KERNEL_PTE / 1024
+
 static pagging_allocator g_page_allocator;
 static pagging_allocator g_metadata_allocator;
+static pte kernel_pte[COUNT_KERNEL_PTE];
+static pde kernel_pde[COUNT_KERNEL_PDE];
 
 static void pagging_create_allocator(pagging_allocator *allocator, size_t size_object,
                                      size_t count_page) {
@@ -61,15 +66,28 @@ static void pagging_free(pagging_allocator *allocator, void *address) {
     allocator->ptr_free_page = (void **)address;
 }
 
+static void *paging_alloc_4kb() {
+    u32 address_u32 = (u32)pagging_malloc(&g_page_allocator);
+    universal_4kb_table *table =
+        (universal_4kb_table *)(((u32)address_u32 - (u32)g_page_allocator.start_address) * (1024));
+    return (void *)table;
+}
+
 /// Создает аллокатор для разграничения страниц, внутри аллокатора каждой странце соответсвует 4
 /// байта, таким образом он транслирует все 4гб адресного пространства на 4 мб памяти
 void pagging_create_allocator_PTE(size_t count_page) {
     pagging_create_allocator(&g_page_allocator, sizeof(void *), count_page);
-}
-/// Создаёт аллокатор, для размещения 4кб таблиц. Адрес таких таблиц выровнен на 4кб
-void pagging_create_allocator_metadata(size_t count_metadata_objects) {
-    pagging_create_allocator(&g_metadata_allocator, sizeof(universal_4kb_table),
-                             count_metadata_objects);
+    if (kernel_pte[0].avl_bits != 0b111) {
+        for (size_t i = 0; i < COUNT_KERNEL_PTE; i++) {
+                kernel_pte[i] = pagging_alloc_PTE(TRUE, TRUE, FALSE);
+        }
+        for (size_t i = 0; i < COUNT_KERNEL_PDE; i++) {
+            kernel_pde[i] = pagging_alloc_page_table(TRUE, TRUE, FALSE);
+            for (size_t j = 0; j < 1024; j++) {
+                pagging_set_pte_in_page_table(kernel_pde[i], kernel_pte[i * 1024 + j], j);
+            }
+        }
+    }
 }
 
 //_________________________________________________________________________________________________
@@ -79,12 +97,12 @@ void pagging_create_allocator_metadata(size_t count_metadata_objects) {
 /// Находит свободную страницу, присваевает ей статус аллоцированной и создает page table emtry
 /// соответсвующий этой странице с заданными параметрами
 pte pagging_alloc_PTE(boolean connecting_page, boolean write_mode, boolean user_page) {
-    u32 address_u32 = (u32)pagging_malloc(&g_page_allocator);
-    address_u32 = (((u32)address_u32 - (u32)g_page_allocator.start_address) * (1024));
+    u32 address_u32 = (u32)paging_alloc_4kb();
     pte new_pte = (pte){0};
     new_pte.connecting_page = connecting_page;
     new_pte.write_mode = write_mode;
     new_pte.user_page = user_page;
+    new_pte.avl_bits = 0b111;
     new_pte.high_20_bit_address = address_u32 >> 12;
     return new_pte;
 }
@@ -102,9 +120,10 @@ void pagging_free_PTE(pte page_addres) {
 /// Выделяет 4кб под page table, зануляет его, создаёт описывающий её поведение page directory emtry
 pde pagging_alloc_page_table(boolean connecting_directory, boolean write_directory,
                              boolean user_directory) {
-    // Выделяем и зануляем 4 КБ через уже готовую функцию
-    universal_4kb_table *table = pagging_alloc_directory_table();
-
+    universal_4kb_table *table = paging_alloc_4kb();
+    for (size_t i = 0; i < 1024; i++) {
+        table->array_pte[i] = (pte){0};
+    }
     pde new_pde = {0}; // сбрасывает other_flag (включая бит PS) в 0
     new_pde.connecting_page = connecting_directory;
     new_pde.write_mode = write_directory;
@@ -116,9 +135,10 @@ pde pagging_alloc_page_table(boolean connecting_directory, boolean write_directo
 
 /// Освобождает память page table. Всю ответственность за то, что в ней лежало на прогрмаммисте.
 /// pde не освобождают выделенные большие страницы
-void pagging_frjee_page_table(pde page_table) {
-    universal_4kb_table *table = (universal_4kb_table *)((u32)page_table.high_20_bit_address << 12);
-    pagging_free(&g_metadata_allocator, table);
+void pagging_free_page_table(pde page_table) {
+    void *real_page_address = (void *)(((u32)page_table.high_20_bit_address << 2) +
+                                       (u32)(g_page_allocator.start_address));
+    pagging_free(&g_page_allocator, real_page_address);
 }
 
 /// Проверяет подключна ли pte с номером index. Если нет, то записывает в неё
@@ -162,13 +182,16 @@ pte pagging_reset_pte_in_page_table(pde page_table, size_t index) {
 }
 
 //_________________________________________________________________________________________________
-// Методы для работы с таблицами директорий
+// Методы для работы с таблицами директорийн
 
-/// Выделяет 4кб под directory table, зануляет его
+/// Выделяет 4кб под directory table, зануляет его. Сразу транслирует свой 4 килобачтный участок
+/// памяти на виртуальный адрес 0xFF800000 (4гб - 8мб). Если массив pte ядра пуст, то сразу
+/// выделяем для него все необходимые pde и pte
 universal_4kb_table *pagging_alloc_directory_table() {
-    u32 *table = (u32 *)pagging_malloc(&g_metadata_allocator);
-    for (int i = 0; i < 1024; i++) {
-        table[i] = 0;
+    universal_4kb_table *table = paging_alloc_4kb();
+    table->array_pde[0] = kernel_pde[0];
+    for (size_t i = 1; i < 1024; i++) {
+        table->array_pde[i] = (pde){0};
     }
     return (universal_4kb_table *)table;
 }
@@ -176,7 +199,9 @@ universal_4kb_table *pagging_alloc_directory_table() {
 /// Освобождает память directory table. Всю ответственность за то, что в ней лежало на
 /// прогрмаммисте. pde не освобождают выделенные pte
 void pagging_free_directory_table(universal_4kb_table *directory_table) {
-    pagging_free(&g_metadata_allocator, directory_table);
+    void *real_page_address =
+        (void *)(((u32)directory_table >> 12) + (u32)(g_page_allocator.start_address));
+    pagging_free(&g_page_allocator, real_page_address);
 }
 
 /// Проверяет подключна ли page table с номером index. Если нет, то записывает в неё
