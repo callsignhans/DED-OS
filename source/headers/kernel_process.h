@@ -7,7 +7,7 @@
 
 #include "_structs.h"
 
-small_context process_create(void (*program)());
+small_context process_create(void (*program)(), u32 stack_virutual_address, u32 size_user_space);
 context *process_get(u32 cr3);
 
 void init_virtual_address(); // инициализация всех виртуальных адресов

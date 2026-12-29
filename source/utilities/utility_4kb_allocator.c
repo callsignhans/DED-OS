@@ -164,7 +164,7 @@ void pagging_set_pte_in_page_table(pde page_table, pte new_pte, size_t index) {
     if (table->array_pte[index].connecting_page == 0) {
         table->array_pte[index] = new_pte;
     } else {
-        kernel_panic("Page table entry at index %zu is already occupied", index);
+        kernel_panic("Page table entry at index %x is already occupied", index);
     }
 }
 
@@ -186,7 +186,7 @@ pte pagging_reset_pte_in_page_table(pde page_table, size_t index) {
         table->array_pte[index] = (pte){0};
         return old_pte;
     } else {
-        kernel_panic("Page table entry at index %zu is not allocated", index);
+        kernel_panic("Page table entry at index %x is not allocated", index);
         return (pte){0};
     }
 }
@@ -216,7 +216,7 @@ void pagging_set_pde_in_directory_table(universal_4kb_table *directory_table, pd
     if (directory_table->array_pde[index].connecting_page == 0) {
         directory_table->array_pde[index] = new_pde;
     } else {
-        kernel_panic("Page directory entry at index %zu is already occupied", index);
+        kernel_panic("Page directory entry at index %x is already occupied", index);
     }
 }
 
@@ -234,7 +234,7 @@ pde pagging_reset_pde_in_directory_table(universal_4kb_table *directory_table, s
         directory_table->array_pde[index] = (pde){0};
         return old_pde;
     } else {
-        kernel_panic("Page directory entry at index %zu is not allocated", index);
+        kernel_panic("Page directory entry at index %x is not allocated", index);
         return (pde){0};
     }
 }

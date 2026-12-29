@@ -48,7 +48,6 @@ add_executable(os_elf
         source/kernel/kernel_handler_interupt.c
         source/kernel/kernel_trampolines.c
         source/kernel/kernel_process.c
-        source/kernel/kernel_page_translator.c
         source/utilities/utility_assert.c
         source/utilities/utility_logger.c
         source/utilities/utility_printf.c

@@ -40,10 +40,29 @@ typedef struct page_directory_entry {
 } pde;
 #pragma pack(pop)
 
+#pragma pack(push, 1)
+typedef struct page_directory_entry_large_page {
+    u32 connecting_page : 1;      // Бит 0: Present (P)
+    u32 write_mode : 1;           // Бит 1: Read/Write (R/W)
+    u32 user_page : 1;            // Бит 2: User/Supervisor (U/S)
+    u32 pwt : 1;                  // Бит 3: Page-level write-through
+    u32 pcd : 1;                  // Бит 4: Page-level cache disable
+    u32 accessed : 1;             // Бит 5: Accessed (A)
+    u32 dirty : 1;                // Бит 6: Dirty (D)
+    u32 page_size : 1;            // Бит 7: Page Size (PS = 1 для 4 МБ)
+    u32 global : 1;               // Бит 8: Global (G)
+    u32 avl_bits : 3;             // Биты 9–11: Доступны для ОС
+    u32 pat : 1;                  // Бит 12: Page Attribute Table
+    u32 reserved : 9;             // Биты 13–21: Должны быть 0
+    u32 high_10_bit_address : 10; // Биты 22–31: Физический адрес (выровнен на 4 МБ)
+} pde_large_page;
+#pragma pack(pop)
+
 typedef struct {
     union {
         pte array_pte[1024];
         pde array_pde[1024];
+        pde_large_page array_large_page[1024];
     };
 } universal_4kb_table;
 

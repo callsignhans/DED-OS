@@ -27,7 +27,7 @@ context programs[128];
 
 void init_virtual_address() {
     pagging_create_allocator_PTE(1024 * 10);
-    for (size_t i = 7; i < 80; i++) {
+    for (size_t i = 0x7; i < 0x80; i++) {
         pagging_kernel_pte_set_user_mode(i, TRUE);
     }
     universal_4kb_table *page_dir = pagging_alloc_directory_table();
@@ -73,25 +73,27 @@ context create_full_context(small_context sctx) {
     return ctx;
 }
 
-small_context process_create(void (*program)()) {
+small_context process_create(void (*program)(), u32 stack_virutual_address, u32 size_user_space) {
     struct small_context user_ctx;
     user_ctx.eip = (u32)program;
     user_ctx.cs = (u16)(&gdt_code_user - &gdt_start) | 0x3;
     user_ctx.eflags =
         (get_eflags() & 0b11111111111111111111110111111111) | 0b00000000000000000000001000000000;
-    user_ctx.esp = 0x800000 - 4;
+    user_ctx.esp = stack_virutual_address - 4; // 0x800000 - 4;
     user_ctx.ss = (u16)(&gdt_data_user - &gdt_start) | 0x3;
     user_ctx.padding1 = 0;
     user_ctx.padding2 = 0;
 
     clear_bit_CR0_api(31);
     universal_4kb_table *page_dir = pagging_alloc_directory_table();
-    pde now_pde = pagging_alloc_page_table(TRUE, TRUE, TRUE);
-    for (int j = 0; j < 1024; j++) {
-        pte now_pte = pagging_alloc_PTE(now_pde.connecting_page, now_pde.write_mode, TRUE);
-        pagging_set_pte_in_page_table(now_pde, now_pte, j);
+    for (size_t i = 0; i < ALIGN_UP(size_user_space, 0x400000) / 0x400000; i++) {
+        pde now_pde = pagging_alloc_page_table(TRUE, TRUE, TRUE);
+        for (int j = 0; j < 1024; j++) {
+            pte now_pte = pagging_alloc_PTE(now_pde.connecting_page, now_pde.write_mode, TRUE);
+            pagging_set_pte_in_page_table(now_pde, now_pte, j);
+        }
+        pagging_set_pde_in_directory_table(page_dir, now_pde, i +1);
     }
-    pagging_set_pde_in_directory_table(page_dir, now_pde, 1);
     page_dir->array_pde[0].user_page = TRUE;
     expose_bit_CR0_api(31);
     user_ctx.cr3 = (u32)page_dir;
